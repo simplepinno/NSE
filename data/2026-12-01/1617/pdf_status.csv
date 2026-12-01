@@ -1,0 +1,5 @@
+file,status,stored_at,first_saved_run,bytes,sha256_12
+01-DEC-26.pdf,new,data/pdfs/2026-12-01/1617/01-DEC-26.pdf,2026-12-01/1617,1071742,b19a43d346c7
+BondPrices_01-DEC-2026.pdf,unchanged,data/pdfs/2026-12-01/1516/BondPrices_01-DEC-2026.pdf,2026-12-01/1516,1187974,6968e8e88726
+Derivatives_Pricelist_01-DEC-2026.pdf,new,data/pdfs/2026-12-01/1617/Derivatives_Pricelist_01-DEC-2026.pdf,2026-12-01/1617,148891,ed5b9dfa7fdd
+Unquoted-Securities-Platform-Ibuka-Weekly-Summary_27-11-2026.pdf,unchanged,data/pdfs/2026-11-30/1016/Unquoted-Securities-Platform-Ibuka-Weekly-Summary_27-11-2026.pdf,2026-11-30/1016,403511,b5b2e024a84e
