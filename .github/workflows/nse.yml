@@ -31,6 +31,10 @@ jobs:
       - name: Run scraper
         run: python scraper.py
 
+      - name: Report collection and data quality
+        if: always() && hashFiles('data/nse_history.sqlite3') != ''
+        run: python monitor.py
+
       - name: Commit snapshot
         if: always()
         run: |

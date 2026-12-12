@@ -34,6 +34,9 @@ OUT = Path("data") / NOW.strftime("%Y-%m-%d") / NOW.strftime("%H%M")
 OUT.mkdir(parents=True, exist_ok=True)
 
 manifest = {"scraped_at": NOW.isoformat(), "market_status": None, "entries": [], "errors": []}
+manifest["collection_id"] = f"{NOW:%Y-%m-%d}/{NOW:%H%M}"
+manifest["status"] = "in_progress"
+(OUT / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
 net_log = []
 
 JS_TABLES = r"""
@@ -150,10 +153,18 @@ def save_api_json():
             continue
         (OUT / f"api_{name}.json").write_text(n["body"], encoding="utf-8")
         rows = find_rows(data)
+        if name == "v1_ticker" and not any(r.get("issuer") for r in rows):
+            manifest["errors"].append("api/v1_ticker: response has no ticker records with issuer symbols")
+            manifest["entries"].append(
+                {"section": "api", "option": name, "rows": len(rows),
+                 "note": "invalid ticker response"}
+            )
+            continue
         if not rows:
             manifest["entries"].append({"section": "api", "option": name, "rows": 0, "note": "no data"})
             continue
         keys = list(dict.fromkeys(k for r in rows for k in r))
+        manifest.setdefault("api_schemas", {})[name] = sorted(keys)
         fname = f"api_{name}.csv"
         with open(OUT / fname, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
@@ -332,6 +343,20 @@ def main():
         browser.close()
 
     (OUT / "network_log.json").write_text(json.dumps(net_log, indent=1), encoding="utf-8")
+    ticker_saved = any(
+        entry.get("section") == "api"
+        and entry.get("option") == "v1_ticker"
+        and entry.get("rows", 0) > 0
+        and entry.get("file")
+        for entry in manifest["entries"]
+    )
+    if not ticker_saved:
+        manifest["errors"].append("required API response api_v1_ticker.csv was not collected")
+    manifest["status"] = (
+        "complete"
+        if ticker_saved and not manifest["errors"]
+        else "failed"
+    )
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     summary = [
         f"{n['method']} {n['status']} {n['url']} post={str(n['post_data'])[:200]} len={len(n['body'])}"
@@ -351,11 +376,11 @@ def main():
         print(line)
     files = sum(1 for e in manifest["entries"] if "file" in e)
     print(f"Saved {files} tables, {len(manifest['errors'])} errors, {len(net_log)} network calls logged")
-    try:  # update data/merged/ (never lets a merge problem fail the run)
-        subprocess.run([sys.executable, "merge.py"], check=False, timeout=300)
+    try:
+        subprocess.run([sys.executable, "merge.py"], check=True, timeout=300)
     except Exception as e:
-        print(f"merge skipped: {e}")
-    sys.exit(0 if files else 1)
+        print(f"merge failed: {e}")
+    sys.exit(0 if manifest["status"] == "complete" and files else 1)
 
 
 if __name__ == "__main__":

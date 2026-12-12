@@ -19,8 +19,11 @@ import csv
 import re
 import shutil
 import sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
+
+from history import import_run
 
 DATA = Path("data")
 MERGED = DATA / "merged"
@@ -68,12 +71,15 @@ def read_rows(path):
 
 def load_map():
     """code -> isin, and isin -> code, from the mapping table (empty if the file is not there)."""
-    code_isin, isin_code = {}, {}
+    candidates = {}
     if MAP.exists():
         for r in read_rows(MAP):
             if r.get("code") and r.get("isin"):
-                code_isin[r["code"]] = r["isin"]
-                isin_code[r["isin"]] = r["code"]
+                candidates.setdefault(r["code"], set()).add(r["isin"])
+    code_isin = {
+        code: next(iter(isins)) for code, isins in candidates.items() if len(isins) == 1
+    }
+    isin_code = {isin: code for code, isin in code_isin.items()}
     return code_isin, isin_code
 
 
@@ -91,15 +97,35 @@ def append_rows(path, rows):
     """Append rows; if new columns appear, rewrite the file with the wider header."""
     if not rows:
         return
+    fields = []
+    existing_rows = []
     if path.exists():
         with open(path, newline="", encoding="utf-8") as f:
             header = next(csv.reader(f), [])
-        if all(k in header for r in rows for k in r):
-            with open(path, "a", newline="", encoding="utf-8") as f:
-                csv.DictWriter(f, fieldnames=header, restval="").writerows(rows)
-            return
-        rows = read_rows(path) + rows
-    write_rows(path, rows)
+        existing_rows = read_rows(path)
+        fields = list(dict.fromkeys(header + [k for row in rows for k in row]))
+    else:
+        fields = list(dict.fromkeys(k for row in rows for k in row))
+
+    def signature(row):
+        return tuple((row.get(key) or "") for key in fields)
+
+    seen = {signature(row) for row in existing_rows}
+    unique = []
+    for row in rows:
+        key = signature(row)
+        if key not in seen:
+            unique.append(row)
+            seen.add(key)
+    if not unique:
+        return
+    if path.exists() and fields == header and not any(
+        key not in header for row in unique for key in row
+    ):
+        with path.open("a", newline="", encoding="utf-8") as file:
+            csv.DictWriter(file, fieldnames=header, restval="").writerows(unique)
+        return
+    write_rows(path, existing_rows + unique, fields)
 
 
 def as_of_date(s):
@@ -116,13 +142,11 @@ def merge_hourly(run, code_isin):
             continue
         rows = read_rows(src)
         if name == "ticker" and code_isin:
-            seen = set()
+            counts = Counter(r.get("issuer", "") for r in rows)
             for r in rows:
                 code = r.get("issuer", "")
-                # first listing of a code is the ordinary share; repeats (e.g. KPLC preference
-                # shares) have no ISIN in the sector tables, so they stay blank
-                r["isin"] = code_isin.get(code, "") if code not in seen else ""
-                seen.add(code)
+                # Do not infer identity from row order when multiple instruments share a symbol.
+                r["isin"] = code_isin.get(code, "") if counts[code] == 1 else ""
         append_rows(MERGED / f"{name}.csv", rows)
 
 
@@ -176,10 +200,17 @@ def main():
     done = set(STATE.read_text().split()) if STATE.exists() else set()
     code_isin, isin_code = load_map()
     todo = [r for r in run_folders() if f"{r.parent.name}/{r.name}" not in done]
-    ok = 0
+    ok = skipped = 0
     for run in todo:
         tag = f"{run.parent.name}/{run.name}"
         try:
+            result = import_run(run, DATA / "nse_history.sqlite3")
+            if result["status"] != "complete":
+                with open(STATE, "a", encoding="utf-8") as f:
+                    f.write(tag + "\n")
+                skipped += 1
+                print(f"merge {tag}: skipped incomplete collection")
+                continue
             merge_hourly(run, code_isin)
             merge_daily(run, isin_code)
         except Exception as e:  # never stop the bot over the merge
@@ -188,7 +219,9 @@ def main():
         with open(STATE, "a", encoding="utf-8") as f:
             f.write(tag + "\n")
         ok += 1
-    print(f"merge: {ok} run(s) merged, {len(todo) - ok} failed, map={'on' if code_isin else 'off (data/ticker_isin_map.csv not found)'}")
+    print(f"merge: {ok} run(s) merged, {skipped} incomplete, "
+          f"{len(todo) - ok - skipped} failed, "
+          f"map={'on' if code_isin else 'off (data/ticker_isin_map.csv not found)'}")
 
 
 if __name__ == "__main__":
