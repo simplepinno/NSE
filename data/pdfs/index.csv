@@ -9,6 +9,7 @@ file,first_saved_run,latest_saved_run,versions,latest_path
 10-DEC-26.pdf,2026-12-10/1616,2026-12-10/1616,1,data/pdfs/2026-12-10/1616/10-DEC-26.pdf
 11-DEC-26.pdf,2026-12-11/1616,2026-12-11/1616,1,data/pdfs/2026-12-11/1616/11-DEC-26.pdf
 14-DEC-26.pdf,2026-12-14/1616,2026-12-14/1616,1,data/pdfs/2026-12-14/1616/14-DEC-26.pdf
+15-DEC-26.pdf,2026-12-15/1616,2026-12-15/1616,1,data/pdfs/2026-12-15/1616/15-DEC-26.pdf
 16-NOV-26.pdf,2026-11-17/0934,2026-11-17/0934,1,data/pdfs/2026-11-17/0934/16-NOV-26.pdf
 17-NOV-26.pdf,2026-11-17/1616,2026-11-17/1616,1,data/pdfs/2026-11-17/1616/17-NOV-26.pdf
 18-NOV-26.pdf,2026-11-18/1616,2026-11-18/1616,1,data/pdfs/2026-11-18/1616/18-NOV-26.pdf
@@ -30,6 +31,7 @@ BondPrices_09-DEC-2026.pdf,2026-12-09/1616,2026-12-09/1616,1,data/pdfs/2026-12-0
 BondPrices_10-DEC-2026.pdf,2026-12-10/1516,2026-12-10/1516,1,data/pdfs/2026-12-10/1516/BondPrices_10-DEC-2026.pdf
 BondPrices_11-DEC-2026.pdf,2026-12-11/1616,2026-12-11/1616,1,data/pdfs/2026-12-11/1616/BondPrices_11-DEC-2026.pdf
 BondPrices_14-DEC-2026.pdf,2026-12-14/1616,2026-12-14/1616,1,data/pdfs/2026-12-14/1616/BondPrices_14-DEC-2026.pdf
+BondPrices_15-DEC-2026.pdf,2026-12-15/1616,2026-12-15/1616,1,data/pdfs/2026-12-15/1616/BondPrices_15-DEC-2026.pdf
 BondPrices_16-NOV-2026.pdf,2026-11-17/0934,2026-11-17/0934,1,data/pdfs/2026-11-17/0934/BondPrices_16-NOV-2026.pdf
 BondPrices_17-NOV-2026.pdf,2026-11-17/1516,2026-11-17/1516,1,data/pdfs/2026-11-17/1516/BondPrices_17-NOV-2026.pdf
 BondPrices_18-NOV-2026.pdf,2026-11-18/1616,2026-11-18/1616,1,data/pdfs/2026-11-18/1616/BondPrices_18-NOV-2026.pdf
@@ -51,6 +53,7 @@ Derivatives_Pricelist_09-DEC-2026.pdf,2026-12-09/1616,2026-12-09/1616,1,data/pdf
 Derivatives_Pricelist_10-DEC-2026.pdf,2026-12-10/1616,2026-12-10/1616,1,data/pdfs/2026-12-10/1616/Derivatives_Pricelist_10-DEC-2026.pdf
 Derivatives_Pricelist_11-DEC-2026.pdf,2026-12-11/1616,2026-12-11/1616,1,data/pdfs/2026-12-11/1616/Derivatives_Pricelist_11-DEC-2026.pdf
 Derivatives_Pricelist_14-DEC-2026.pdf,2026-12-14/1616,2026-12-14/1616,1,data/pdfs/2026-12-14/1616/Derivatives_Pricelist_14-DEC-2026.pdf
+Derivatives_Pricelist_15-DEC-2026.pdf,2026-12-15/1616,2026-12-15/1616,1,data/pdfs/2026-12-15/1616/Derivatives_Pricelist_15-DEC-2026.pdf
 Derivatives_Pricelist_16-NOV-2026.pdf,2026-11-17/0934,2026-11-17/0934,1,data/pdfs/2026-11-17/0934/Derivatives_Pricelist_16-NOV-2026.pdf
 Derivatives_Pricelist_17-NOV-2026.pdf,2026-11-17/1616,2026-11-17/1616,1,data/pdfs/2026-11-17/1616/Derivatives_Pricelist_17-NOV-2026.pdf
 Derivatives_Pricelist_18-NOV-2026.pdf,2026-11-18/1616,2026-11-18/1616,1,data/pdfs/2026-11-18/1616/Derivatives_Pricelist_18-NOV-2026.pdf
